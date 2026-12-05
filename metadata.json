@@ -1,0 +1,10 @@
+{
+  "name": "e-Sumbong Mo | Citizen Hazard Reporting Platform",
+  "description": "A web and mobile citizen reporting platform for local public safety hazards (potholes, flooding, downed electrical posts, broken streetlights) featuring AI-assisted triage, duplicate detection, GIS mapping, and department dispatch.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
