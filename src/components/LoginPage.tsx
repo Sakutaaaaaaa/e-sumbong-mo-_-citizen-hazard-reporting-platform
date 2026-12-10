@@ -13,7 +13,6 @@ import {
 } from 'lucide-react';
 import { AuthUser } from '../types';
 import {
-  DEMO_USERS,
   saveAuthSession,
   RegistrationData
 } from '../utils/auth';
@@ -45,43 +44,53 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
     confirmPassword: '',
   });
 
+  const handleSwitchTab = (tab: 'resident' | 'staff' | 'register') => {
+    setActiveTab(tab);
+    setErrorMsg('');
+    setIdentifier('');
+    setPassword('');
+    setShowPassword(false);
+  };
+
   const handleResidentSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
-    setIsLoading(true);
 
-    const res = await loginUserApi(
-      identifier || DEMO_USERS.resident.email,
-      password || 'user1234',
-      'citizen'
-    );
+    if (!identifier.trim() || !password) {
+      setErrorMsg('Ilagay ang iyong email address at password.');
+      return;
+    }
+
+    setIsLoading(true);
+    const res = await loginUserApi(identifier.trim(), password, 'citizen');
     setIsLoading(false);
 
     if (res.success && res.user) {
       saveAuthSession(res.user, rememberMe);
       onLoginSuccess(res.user);
     } else {
-      setErrorMsg(res.error || 'Invalid credentials. Please try again.');
+      setErrorMsg(res.error || 'Mali ang email o password. Pakisubukan muli.');
     }
   };
 
   const handleStaffSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
-    setIsLoading(true);
 
-    const res = await loginUserApi(
-      identifier || DEMO_USERS.dispatcher.staffId || '',
-      password || 'admin1234',
-      'admin'
-    );
+    if (!identifier.trim() || !password) {
+      setErrorMsg('Ilagay ang iyong Staff ID o opisyal na email at password.');
+      return;
+    }
+
+    setIsLoading(true);
+    const res = await loginUserApi(identifier.trim(), password, 'admin');
     setIsLoading(false);
 
     if (res.success && res.user) {
       saveAuthSession(res.user, rememberMe);
       onLoginSuccess(res.user);
     } else {
-      setErrorMsg(res.error || 'Invalid staff credentials. Please check your Staff ID.');
+      setErrorMsg(res.error || 'Invalid staff credentials. Pakisuri ang iyong Staff ID at password.');
     }
   };
 
@@ -97,16 +106,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
       saveAuthSession(res.user, rememberMe);
       onLoginSuccess(res.user);
     } else {
-      setErrorMsg(res.error || 'Please fill in all registration fields correctly.');
-    }
-  };
-
-  // Quick 1-click Demo Logins
-  const handleQuickLogin = (userKey: 'resident' | 'dispatcher' | 'engineer') => {
-    const demo = DEMO_USERS[userKey];
-    if (demo) {
-      saveAuthSession(demo, true);
-      onLoginSuccess(demo);
+      setErrorMsg(res.error || 'Pakipunan nang tama ang lahat ng kinakailangang detalye.');
     }
   };
 
@@ -198,41 +198,35 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
               </div>
             </div>
 
-            {/* Quick Demo Launchers (Desktop left column) */}
-            <div className="hidden lg:block pt-6 mt-6 border-t border-[#D7E0E8] relative z-10">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#805500] block mb-2">
-                Fast Demo Access (1-Click)
-              </span>
-              <div className="space-y-2">
-                <button
-                  type="button"
-                  onClick={() => handleQuickLogin('resident')}
-                  className="w-full min-h-[44px] text-left p-2.5 rounded-xl bg-[#FFFFFF]/80 hover:bg-[#FFFFFF] border border-[#D7E0E8] hover:border-[#0F7375] text-xs font-semibold text-[#163A5F] shadow-2xs transition-all flex items-center justify-between"
-                >
-                  <div className="flex items-center gap-2">
-                    <User className="w-4 h-4 text-[#805500]" />
-                    <div>
-                      <div>Resident (Mahathir Kusain)</div>
-                      <div className="text-[10px] text-[#64748B] font-normal">Brgy. San Jose, Montalban</div>
-                    </div>
-                  </div>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#805500]" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleQuickLogin('dispatcher')}
-                  className="w-full min-h-[44px] text-left p-2.5 rounded-xl bg-[#FFFFFF]/80 hover:bg-[#FFFFFF] border border-[#D7E0E8] hover:border-[#0F7375] text-xs font-semibold text-[#163A5F] shadow-2xs transition-all flex items-center justify-between"
-                >
-                  <div className="flex items-center gap-2">
-                    <Shield className="w-4 h-4 text-[#0F7375]" />
-                    <div>
-                      <div>LGU MDRRMO Triage Lead</div>
-                      <div className="text-[10px] text-[#64748B] font-normal">Staff ID: MDRRMO-DISP-08</div>
-                    </div>
-                  </div>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#0F7375]" />
-                </button>
+            {/* Official Portal Alignment & Registration Note */}
+            <div className="pt-5 mt-6 border-t border-[#D7E0E8] relative z-10 space-y-2.5">
+              <div className="p-3.5 rounded-xl bg-[#FFFFFF]/80 border border-[#D7E0E8] space-y-2">
+                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-[#163A5F]">
+                  <Shield className="w-3.5 h-3.5 text-[#0F7375]" />
+                  <span>Opisyal na Serbisyo ng Bayan</span>
+                </div>
+                <p className="text-[11px] leading-relaxed text-[#475569]">
+                  Wala pang account? Pumunta sa{' '}
+                  <button
+                    type="button"
+                    onClick={() => handleSwitchTab('register')}
+                    className="font-bold text-[#0F7375] hover:underline"
+                  >
+                    Magparehistro
+                  </button>{' '}
+                  upang makapagsumite at makasubaybay ng mga ulat sa iyong barangay.
+                </p>
+                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                  <span className="px-2 py-0.5 rounded-md bg-[#163A5F]/10 text-[#163A5F] text-[10px] font-semibold">
+                    UN SDG 11
+                  </span>
+                  <span className="px-2 py-0.5 rounded-md bg-[#0F7375]/10 text-[#0F7375] text-[10px] font-semibold">
+                    UN SDG 16
+                  </span>
+                  <span className="px-2 py-0.5 rounded-md bg-[#805500]/10 text-[#805500] text-[10px] font-semibold">
+                    Rodriguez, Rizal
+                  </span>
+                </div>
               </div>
             </div>
           </div>
@@ -258,10 +252,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
               <div className="grid grid-cols-3 sm:flex items-center p-1 bg-[#F4F7FA] border border-[#D7E0E8] rounded-xl gap-1 mb-5 text-[11px] sm:text-xs font-bold">
                 <button
                   type="button"
-                  onClick={() => {
-                    setActiveTab('resident');
-                    setErrorMsg('');
-                  }}
+                  onClick={() => handleSwitchTab('resident')}
                   className={`min-h-[42px] sm:min-h-0 flex-1 py-2 px-1.5 sm:px-2 rounded-lg whitespace-nowrap transition-all flex items-center justify-center gap-1 sm:gap-1.5 ${
                     activeTab === 'resident'
                       ? 'bg-[#163A5F] text-white shadow-xs'
@@ -275,10 +266,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
 
                 <button
                   type="button"
-                  onClick={() => {
-                    setActiveTab('staff');
-                    setErrorMsg('');
-                  }}
+                  onClick={() => handleSwitchTab('staff')}
                   className={`min-h-[42px] sm:min-h-0 flex-1 py-2 px-1.5 sm:px-2 rounded-lg whitespace-nowrap transition-all flex items-center justify-center gap-1 sm:gap-1.5 ${
                     activeTab === 'staff'
                       ? 'bg-[#163A5F] text-white shadow-xs'
@@ -292,10 +280,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
 
                 <button
                   type="button"
-                  onClick={() => {
-                    setActiveTab('register');
-                    setErrorMsg('');
-                  }}
+                  onClick={() => handleSwitchTab('register')}
                   className={`min-h-[42px] sm:min-h-0 flex-1 py-2 px-1.5 sm:px-2 rounded-lg whitespace-nowrap transition-all flex items-center justify-center gap-1 sm:gap-1.5 ${
                     activeTab === 'register'
                       ? 'bg-[#163A5F] text-white shadow-xs'
@@ -334,17 +319,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                       <div className="relative">
                         <Mail className="w-4 h-4 text-[#64748B] absolute left-3 top-3.5" />
                         <input
-                          type="text"
+                          type="email"
                           required
                           value={identifier}
                           onChange={(e) => setIdentifier(e.target.value)}
-                          placeholder="kusainmatt@gmail.com"
+                          placeholder="Ilagay ang iyong email address"
                           className="w-full min-h-[44px] pl-9 pr-3 py-2.5 text-[14px] leading-[20px] font-normal bg-[#F4F7FA] border border-[#D7E0E8] text-[#172B3A] rounded-xl focus:bg-[#FFFFFF] focus:outline-hidden focus:ring-2 focus:ring-[#0F7375] focus:border-[#0F7375] transition"
                         />
                       </div>
-                      <span className="text-[10px] text-[#64748B] mt-1 block">
-                        Tip: Gamitin ang demo email <code className="text-[#0F7375] font-mono font-semibold">kusainmatt@gmail.com</code> (password: <code className="text-[#0F7375] font-mono font-semibold">user1234</code>)
-                      </span>
                     </div>
 
                     <div>
@@ -429,13 +411,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                           required
                           value={identifier}
                           onChange={(e) => setIdentifier(e.target.value)}
-                          placeholder="MDRRMO-DISP-08 o meo.montalban@gmail.com"
+                          placeholder="Ilagay ang iyong Staff ID o opisyal na email"
                           className="w-full min-h-[44px] pl-9 pr-3 py-2.5 text-[14px] leading-[20px] font-normal bg-[#F4F7FA] border border-[#D7E0E8] text-[#172B3A] rounded-xl focus:bg-[#FFFFFF] focus:outline-hidden focus:ring-2 focus:ring-[#0F7375] focus:border-[#0F7375] transition"
                         />
                       </div>
-                      <span className="text-[10px] text-[#64748B] mt-1 block">
-                        Tip: Gamitin ang Staff ID <code className="text-[#0F7375] font-mono font-semibold">MDRRMO-DISP-08</code> o <code className="text-[#0F7375] font-mono font-semibold">MEO-ENG-14</code> (password: <code className="text-[#0F7375] font-mono font-semibold">admin1234</code>)
-                      </span>
                     </div>
 
                     <div>
@@ -534,7 +513,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                           required
                           value={regData.email}
                           onChange={(e) => setRegData({ ...regData, email: e.target.value })}
-                          placeholder="juan@gmail.com"
+                          placeholder="juan@email.com"
                           className="w-full min-h-[44px] px-3 py-2 text-[14px] leading-[20px] font-normal bg-[#F4F7FA] border border-[#D7E0E8] text-[#172B3A] rounded-xl focus:bg-[#FFFFFF] focus:outline-hidden focus:ring-2 focus:ring-[#0F7375]"
                         />
                       </div>
@@ -619,44 +598,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                   </div>
                 </form>
               )}
-
-              {/* Mobile Fast Demo Access */}
-              <div className="lg:hidden mt-5 pt-4 border-t border-[#D7E0E8]">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#163A5F] block mb-2.5">
-                  Fast Demo Access (1-Tap Mobile)
-                </span>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleQuickLogin('resident')}
-                    className="w-full min-h-[48px] text-left px-3.5 py-2.5 rounded-xl bg-[#F4F7FA] hover:bg-[#0F7375]/10 border border-[#D7E0E8] text-xs font-semibold text-[#172B3A] transition-all flex items-center justify-between active:scale-[0.99]"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <User className="w-4 h-4 text-[#0F7375] shrink-0" />
-                      <div>
-                        <div className="font-bold text-[#163A5F]">Citizen Demo</div>
-                        <div className="text-[10px] text-[#64748B]">Mahathir Kusain · San Jose</div>
-                      </div>
-                    </div>
-                    <ArrowRight className="w-4 h-4 text-[#0F7375] shrink-0" />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleQuickLogin('dispatcher')}
-                    className="w-full min-h-[48px] text-left px-3.5 py-2.5 rounded-xl bg-[#F4F7FA] hover:bg-[#163A5F]/10 border border-[#D7E0E8] text-xs font-semibold text-[#172B3A] transition-all flex items-center justify-between active:scale-[0.99]"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <Shield className="w-4 h-4 text-[#163A5F] shrink-0" />
-                      <div>
-                        <div className="font-bold text-[#163A5F]">LGU Staff Demo</div>
-                        <div className="text-[10px] text-[#64748B]">MDRRMO-DISP-08</div>
-                      </div>
-                    </div>
-                    <ArrowRight className="w-4 h-4 text-[#163A5F] shrink-0" />
-                  </button>
-                </div>
-              </div>
             </div>
 
             {/* Bottom info link */}
