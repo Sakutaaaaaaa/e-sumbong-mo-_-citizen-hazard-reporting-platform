@@ -99,7 +99,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [annDept, setAnnDept] = useState('Montalban Disaster Risk Reduction & Management Office (MDRRMO)');
   const [annBarangays, setAnnBarangays] = useState('All Montalban Barangays (San Jose, Balite, San Rafael, etc.)');
 
-  // Live SQLite KPI stats from GET /api/reports/stats
+  // Live MongoDB KPI stats from GET /api/reports/stats
   const totalReports = stats.totalReports;
   const pendingReports = stats.pendingReports;
   const underReview = stats.underReview;
@@ -143,7 +143,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     return true;
   });
 
-  // Dynamic Barangay Hotspots from live SQLite records
+  // Dynamic Barangay Hotspots from live MongoDB records
   const barangayHotspots = Object.entries(
     reports.reduce<Record<string, number>>((acc, rep) => {
       const key = rep.location.barangay || 'Barangay Balite (Montalban)';
@@ -385,7 +385,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* OVERVIEW TAB */}
       {adminTab === 'overview' && (
         <div className="space-y-6">
-          {/* 5 Live SQLite KPI Cards Strip */}
+          {/* 5 Live MongoDB KPI Cards Strip */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
             <div className="p-4 bg-[#FFFFFF] rounded-xl border border-[#D7E0E8] shadow-2xs space-y-1">
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
@@ -394,7 +394,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <div className="text-2xl font-extrabold font-mono tabular-nums text-[#163A5F]">
                 {totalReports}
               </div>
-              <div className="text-[11px] text-[#64748B]">Live SQLite records</div>
+              <div className="text-[11px] text-[#64748B]">Live MongoDB records</div>
             </div>
 
             <div className="p-4 bg-[#FFFFFF] rounded-xl border border-[#D7E0E8] shadow-2xs space-y-1">
@@ -448,7 +448,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     Incoming Reports Triage Stream
                   </h3>
                   <p className="text-[14px] leading-[20px] font-normal text-[#64748B]">
-                    Live SQLite hazard records — inspect, edit status, dispatch crews, or delete
+                    Live MongoDB hazard records — inspect, edit status, dispatch crews, or delete
                   </p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
@@ -474,7 +474,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
               {isLoading && reports.length === 0 && (
                 <div className="p-8 text-center text-xs text-[#64748B]">
-                  Loading hazard reports from esumbongmo.db...
+                  Loading hazard reports from MongoDB (esumbongmo)...
                 </div>
               )}
 
@@ -1020,7 +1020,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
             </div>
 
-            {/* Barangay Hotspots (Live SQLite Aggregation) */}
+            {/* Barangay Hotspots (Live MongoDB Aggregation) */}
             <div className="bg-[#FFFFFF] rounded-2xl border border-[#D7E0E8] p-5 shadow-2xs space-y-4">
               <h3 className="text-base font-bold text-[#163A5F]">
                 Barangay Hazard Hotspots
@@ -1289,7 +1289,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     {viewingReport.ticketNumber}
                   </span>
                   <span className="font-mono text-[11px] text-[#64748B]">
-                    SQLite Record #{viewingReport.id}
+                    MongoDB Record #{viewingReport.id}
                   </span>
                 </div>
                 <h3 className="text-base font-bold text-[#163A5F] mt-0.5">
@@ -1652,7 +1652,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   Confirm Hazard Report Deletion
                 </h3>
                 <p className="text-xs text-[#64748B] leading-relaxed">
-                  This will permanently remove the selected report from the local SQLite database (<span className="font-mono">esumbongmo.db</span>). This action cannot be undone.
+                  This will permanently remove the selected report from the MongoDB database (<span className="font-mono">esumbongmo.hazard_reports</span>). This action cannot be undone.
                 </p>
               </div>
             </div>
